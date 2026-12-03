@@ -41,3 +41,17 @@ module "networking" {
     ManagedBy   = "Terraform"
   }
 }
+
+module "security" {
+  source = "./modules/security"
+
+  name     = "application-dev"
+  vpc_id   = module.networking.vpc_id
+  app_port = 8080
+
+  tags = {
+    Environment = "dev"
+    Project     = "application-infrastructure"
+    ManagedBy   = "Terraform"
+  }
+}

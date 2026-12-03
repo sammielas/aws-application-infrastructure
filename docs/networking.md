@@ -87,3 +87,43 @@ This exception does not authorise production deployment.
 - Application-specific security groups
 
 These will be addressed in subsequent implementation work.
+
+## INFRA-104: Dual-Emulator Migration
+
+Validated: 2026-12-03
+
+The networking module was reprovisioned through the
+official AWS Emulator without changing its architecture.
+
+The previous Floci state namespace was preserved.
+
+Independent API verification confirmed:
+
+- Expected VPC CIDR and DNS attributes.
+- Correct subnet CIDRs and Availability Zone names.
+- Consistent Availability Zone identifiers.
+- Correct public and private route table associations.
+- Internet Gateway attachment and public default route.
+- Automatic public IP assignment disabled.
+- Empty default security group ingress and egress rules.
+
+A follow-up investigation of the original Floci baseline
+identified a residual individual default egress rule
+despite empty group-level rule responses.
+
+This discrepancy was not reproduced in the new baseline.
+Both security group API representations agreed.
+
+The original INFRA-103 evidence above is retained as
+historical evidence, not the current environment status.
+
+Application-specific security groups are now implemented
+under INFRA-104.
+
+The VPC Flow Logs exception remains limited to isolated
+local emulation and must be reviewed at Checkpoint 3.
+
+Actual packet forwarding, traffic filtering and physical
+Availability Zone independence remain unverified.
+
+See docs/adr/0001-dual-emulator-architecture.md.

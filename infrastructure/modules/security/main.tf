@@ -1,0 +1,54 @@
+resource "aws_security_group" "alb" {
+  #checkov:skip=CKV2_AWS_5:Temporary exception for incremental delivery; remove after ALB attachment. Isolated local emulator environment only.
+  name        = "${var.name}-alb-sg"
+  description = "Security boundary for the application load balancer"
+  vpc_id      = var.vpc_id
+
+  tags = merge(var.tags, {
+    Name = "${var.name}-alb-sg"
+  })
+}
+
+resource "aws_security_group" "app" {
+  #checkov:skip=CKV2_AWS_5:Temporary exception for incremental delivery; remove after EC2 integration. Isolated local emulator environment only.
+  name        = "${var.name}-app-sg"
+  description = "Security boundary for private application instances"
+  vpc_id      = var.vpc_id
+
+  tags = merge(var.tags, {
+    Name = "${var.name}-app-sg"
+  })
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https" {
+  security_group_id = aws_security_group.alb.id
+  description       = "Allow public HTTPS traffic"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+
+  tags = var.tags
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
+  security_group_id            = aws_security_group.alb.id
+  referenced_security_group_id = aws_security_group.app.id
+  description                  = "Allow ALB traffic to application"
+  from_port                    = var.app_port
+  to_port                      = var.app_port
+  ip_protocol                  = "tcp"
+
+  tags = var.tags
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  security_group_id            = aws_security_group.app.id
+  referenced_security_group_id = aws_security_group.alb.id
+  description                  = "Allow application traffic from ALB only"
+  from_port                    = var.app_port
+  to_port                      = var.app_port
+  ip_protocol                  = "tcp"
+
+  tags = var.tags
+}

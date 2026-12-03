@@ -3,10 +3,14 @@ terraform {
 
   backend "s3" {
     bucket       = "application-infrastructure-state"
-    key          = "dev/terraform.tfstate"
+    key          = "dev-dual/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
     use_lockfile = true
+
+    # Non-secret credentials for the local Floci backend.
+    access_key = "test"
+    secret_key = "test"
 
     endpoints = {
       s3 = "http://127.0.0.1:4567"

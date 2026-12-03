@@ -17,8 +17,12 @@ environment.
 The bootstrap root provisions the state backend using
 local Terraform state.
 
-The infrastructure root consumes the S3 backend using
-the dev/terraform.tfstate object key.
+The original infrastructure baseline used the
+dev/terraform.tfstate object key.
+
+Following INFRA-104, the active development baseline
+uses dev-dual/terraform.tfstate. The original state
+namespace is retained separately.
 
 The backend endpoint is http://127.0.0.1:4567.
 
@@ -143,3 +147,70 @@ Review requirement: Project 1, Checkpoint 3.
 
 Neither acceptance authorizes production deployment
 without further security assessment.
+
+## INFRA-104: Dual-Emulator State Isolation
+
+Validated: 2026-12-03
+
+Active state:
+
+- Bucket: application-infrastructure-state
+- Key: dev-dual/terraform.tfstate
+- Backend: Floci, http://127.0.0.1:4567
+- Infrastructure APIs: AWS Emulator, https://127.0.0.1:9297
+
+The backend uses dedicated non-secret local credentials.
+The infrastructure provider uses separate emulator
+authentication and TLS trust configuration.
+
+The original dev/terraform.tfstate namespace was retained.
+Its state and configuration were backed up before migration.
+
+Terraform was initialized against the new state namespace
+without migrating existing resource identities.
+
+### Concurrent Locking Regression
+
+Two Terraform processes attempted to access the same
+remote state while an apply operation held the lock.
+
+The second operation failed with:
+
+- HTTP status: 412
+- API error: PreconditionFailed
+- Terraform exit code: 1
+
+Subsequent lock acquisition succeeded.
+
+The temporary terraform_data resource was removed using
+a reviewed saved plan.
+
+Final verification confirmed:
+
+- 21 managed resource instances.
+- State serial 3.
+- Original dual-environment state lineage retained.
+- Refreshed Terraform plan reported no changes.
+- Final state backup passed JSON and checksum validation.
+- Recovery artifacts remained excluded from Git.
+
+The original lock-holding apply completion log was not
+retained. Subsequent lock acquisition, resource cleanup
+and final convergence were independently observed.
+
+### Recovery Boundary
+
+Floci state storage persists independently of the
+infrastructure emulator.
+
+An AWS Emulator restart can remove infrastructure while
+leaving Terraform state intact.
+
+State backups preserve Terraform metadata. They do not
+recreate infrastructure automatically.
+
+Automatic recovery is not guaranteed. Inventory checks
+and reviewed reconciliation are required before applying
+changes following an emulator restart.
+
+Same-host backups do not constitute disaster recovery.

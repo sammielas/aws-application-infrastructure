@@ -24,42 +24,30 @@ jobs:
         run: |
           cat /etc/os-release
           uname -m
-          ldd --version
+          docker --version
+          aws --version
 
       - name: Install verified emulator
         run: bash scripts/ci/install-aws-emulator.sh
 
-      - name: Start emulator and verify readiness
+      - name: Qualify both emulators
+        run: bash scripts/ci/start-emulators.sh
+
+      - name: Clean up emulators
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
 
-          aws-emulator \
-            --bind 127.0.0.1 \
-            --port 9297 \
-            --telemetry off \
-            --auth on \
-            > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if test -f "$RUNNER_TEMP/emulator.pid"; then
+            PID="$(cat "$RUNNER_TEMP/emulator.pid")"
+            kill "$PID" 2>/dev/null || true
+          fi
 
-          PID=$!
-          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          if docker container inspect ci-floci >/dev/null 2>&1; then
+            docker rm -f -v ci-floci
+          fi
 
-          CA="$HOME/.aws/emulator/9297/ca.pem"
-
-          for attempt in $(seq 1 30); do
-            kill -0 "$PID"
-
-            if test -s "$CA" && curl \
-              --fail --silent \
-              --max-time 2 \
-              --cacert "$CA" \
-              https://127.0.0.1:9297/__admin/health; then
-              echo "Emulator is ready"
-              exit 0
-            fi
-
-            sleep 2
-          done
-
-          echo "Emulator readiness check failed"
-          exit 1
+          rm -rf "$HOME/.aws/emulator/9297"
+          rm -f "$RUNNER_TEMP/emulator.pid"
+          rm -f "$RUNNER_TEMP/emulator.log"

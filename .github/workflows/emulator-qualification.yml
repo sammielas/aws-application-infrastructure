@@ -12,7 +12,7 @@ jobs:
   qualify:
     name: Qualify AWS Emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -20,18 +20,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Inspect runner
-        run: |
-          cat /etc/os-release
-          uname -m
-          docker --version
-          aws --version
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.0
+          terraform_wrapper: false
 
       - name: Install verified emulator
         run: bash scripts/ci/install-aws-emulator.sh
 
       - name: Qualify both emulators
         run: bash scripts/ci/start-emulators.sh
+
+      - name: Prepare authentication
+        run: bash scripts/ci/prepare-auth.sh
+
+      - name: Bootstrap remote state
+        run: bash scripts/ci/bootstrap-state.sh
+
+      - name: Provision infrastructure
+        run: bash scripts/ci/provision-infrastructure.sh
 
       - name: Clean up emulators
         if: always()
@@ -49,5 +57,6 @@ jobs:
           fi
 
           rm -rf "$HOME/.aws/emulator/9297"
+          rm -rf "$GITHUB_WORKSPACE/.private/aws-emulator-auth"
           rm -f "$RUNNER_TEMP/emulator.pid"
           rm -f "$RUNNER_TEMP/emulator.log"

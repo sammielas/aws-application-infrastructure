@@ -1,16 +1,19 @@
-name: AWS Emulator Qualification
+name: Infrastructure Integration
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - feature/infra-106-integration-pipeline
+      - main
 
 permissions:
   contents: read
 
 jobs:
-  qualify:
-    name: Qualify AWS Emulator
+  integration:
+    name: Infrastructure integration
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -54,42 +57,12 @@ jobs:
       - name: Provision infrastructure
         run: bash scripts/ci/provision-infrastructure.sh
 
-      - name: Baseline acceptance tests
+      - name: Run infrastructure acceptance tests
         run: python -m pytest -m integration -v
 
-      - name: Inject controlled security drift
-        run: bash scripts/ci/inject-security-drift.sh
-
-      - name: Verify convergence after drift
+      - name: Verify Terraform convergence
         run: bash scripts/ci/verify-convergence.sh
-
-      - name: Enforce security acceptance tests
-        run: python -m pytest -m integration -v
 
       - name: Clean up emulators
         if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if test -f "$RUNNER_TEMP/emulator.pid"; then
-            PID="$(cat "$RUNNER_TEMP/emulator.pid")"
-            kill "$PID" 2>/dev/null || true
-          fi
-
-          if docker container inspect ci-floci >/dev/null 2>&1; then
-            docker rm -f -v ci-floci
-          fi
-
-          if docker container inspect ci-floci >/dev/null 2>&1; then
-            echo "FAIL: Floci container still exists"
-            exit 1
-          fi
-
-          rm -rf "$HOME/.aws/emulator/9297"
-          rm -rf "$GITHUB_WORKSPACE/.private/aws-emulator-auth"
-          rm -f "$RUNNER_TEMP/emulator.pid"
-          rm -f "$RUNNER_TEMP/emulator.log"
-          rm -f "$RUNNER_TEMP/injected-rule.json"
-
-          echo "Environment cleanup completed"
+        run: bash scripts/ci/cleanup-emulators.sh

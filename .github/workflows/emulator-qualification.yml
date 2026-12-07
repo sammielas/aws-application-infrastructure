@@ -54,11 +54,17 @@ jobs:
       - name: Provision infrastructure
         run: bash scripts/ci/provision-infrastructure.sh
 
-      - name: Run infrastructure acceptance tests
+      - name: Baseline acceptance tests
         run: python -m pytest -m integration -v
 
-      - name: Verify Terraform convergence
+      - name: Inject controlled security drift
+        run: bash scripts/ci/inject-security-drift.sh
+
+      - name: Verify convergence after drift
         run: bash scripts/ci/verify-convergence.sh
+
+      - name: Enforce security acceptance tests
+        run: python -m pytest -m integration -v
 
       - name: Clean up emulators
         if: always()
@@ -75,7 +81,15 @@ jobs:
             docker rm -f -v ci-floci
           fi
 
+          if docker container inspect ci-floci >/dev/null 2>&1; then
+            echo "FAIL: Floci container still exists"
+            exit 1
+          fi
+
           rm -rf "$HOME/.aws/emulator/9297"
           rm -rf "$GITHUB_WORKSPACE/.private/aws-emulator-auth"
           rm -f "$RUNNER_TEMP/emulator.pid"
           rm -f "$RUNNER_TEMP/emulator.log"
+          rm -f "$RUNNER_TEMP/injected-rule.json"
+
+          echo "Environment cleanup completed"

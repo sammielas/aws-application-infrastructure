@@ -11,10 +11,12 @@ trap 'rm -rf "$WORKDIR"' EXIT
 
 cd "$WORKDIR"
 
-curl --proto '=https' --proto-redir '=https' -fsSLO "$BASE/$PACKAGE"
-curl --proto '=https' --proto-redir '=https' -fsSLO "$BASE/$PACKAGE.sig"
+readonly HTTPS_ONLY="=https"
 
-curl --proto '=https' --proto-redir '=https' -fsSLo publisher.asc \
+curl --proto "$HTTPS_ONLY" --proto-redir "$HTTPS_ONLY" -fsSLO "$BASE/$PACKAGE"
+curl --proto "$HTTPS_ONLY" --proto-redir "$HTTPS_ONLY" -fsSLO "$BASE/$PACKAGE.sig"
+
+curl --proto "$HTTPS_ONLY" --proto-redir "$HTTPS_ONLY" -fsSLo publisher.asc \
   https://downloads.aws.com/keys/gpg/current.asc
 
 echo "=== Verify package integrity ==="

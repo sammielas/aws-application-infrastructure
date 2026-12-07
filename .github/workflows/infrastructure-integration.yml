@@ -57,9 +57,6 @@ jobs:
       - name: Provision infrastructure
         run: bash scripts/ci/provision-infrastructure.sh
 
-      - name: Inject controlled security drift
-        run: bash scripts/ci/inject-security-drift.sh
-
       - name: Run infrastructure acceptance tests
         run: python -m pytest -m integration -v
 

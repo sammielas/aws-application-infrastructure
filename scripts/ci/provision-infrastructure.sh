@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 
 cd "$GITHUB_WORKSPACE"
 
@@ -23,7 +23,7 @@ ACCOUNT="$(aws sts get-caller-identity \
   --endpoint-url https://127.0.0.1:9297 \
   --query Account --output text)"
 
-test "$ACCOUNT" = "000000000000"
+[[ "$ACCOUNT" = "000000000000" ]]
 
 terraform -chdir=infrastructure init \
   -input=false -lockfile=readonly

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 
 cd "$GITHUB_WORKSPACE"
 

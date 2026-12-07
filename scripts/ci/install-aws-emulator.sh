@@ -11,10 +11,10 @@ trap 'rm -rf "$WORKDIR"' EXIT
 
 cd "$WORKDIR"
 
-curl -fsSLO "$BASE/$PACKAGE"
-curl -fsSLO "$BASE/$PACKAGE.sig"
+curl --proto '=https' --proto-redir '=https' -fsSLO "$BASE/$PACKAGE"
+curl --proto '=https' --proto-redir '=https' -fsSLO "$BASE/$PACKAGE.sig"
 
-curl -fsSLo publisher.asc \
+curl --proto '=https' --proto-redir '=https' -fsSLo publisher.asc \
   https://downloads.aws.com/keys/gpg/current.asc
 
 echo "=== Verify package integrity ==="
@@ -36,7 +36,7 @@ ACTUAL="$(gpg --batch --with-colons \
   --fingerprint --list-keys \
   | awk -F: '$1=="fpr" {print $10; exit}')"
 
-test "$ACTUAL" = "$FINGERPRINT"
+[[ "$ACTUAL" = "$FINGERPRINT" ]]
 
 gpg --batch --export "$FINGERPRINT" > trusted.gpg
 
@@ -45,14 +45,14 @@ gpgv --keyring "$WORKDIR/trusted.gpg" \
 
 echo "=== Verify package metadata ==="
 
-test "$(dpkg-deb -f "$PACKAGE" Version)" = "$VERSION"
-test "$(dpkg-deb -f "$PACKAGE" Architecture)" = "amd64"
-test "$(dpkg-deb -f "$PACKAGE" Package)" = "aws-emulator"
+[[ "$(dpkg-deb -f "$PACKAGE" Version)" = "$VERSION" ]]
+[[ "$(dpkg-deb -f "$PACKAGE" Architecture)" = "amd64" ]]
+[[ "$(dpkg-deb -f "$PACKAGE" Package)" = "aws-emulator" ]]
 
 echo "=== Install verified package ==="
 
 sudo dpkg -i "$PACKAGE"
 
-test "$(dpkg-query -W -f='${Version}' aws-emulator)" = "$VERSION"
+[[ "$(dpkg-query -W -f='${Version}' aws-emulator)" = "$VERSION" ]]
 
 aws-emulator --version

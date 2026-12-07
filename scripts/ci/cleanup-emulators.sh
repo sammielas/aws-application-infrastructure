@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 : "${RUNNER_TEMP:?GitHub runner required}"
 : "${GITHUB_WORKSPACE:?Workspace required}"
 
 RESULT=0
 
-if test -f "$RUNNER_TEMP/emulator.pid"; then
+if [[ -f "$RUNNER_TEMP/emulator.pid" ]]; then
   PID="$(cat "$RUNNER_TEMP/emulator.pid")"
 
   if kill -0 "$PID" 2>/dev/null; then
@@ -21,7 +21,7 @@ if test -f "$RUNNER_TEMP/emulator.pid"; then
     done
 
     if kill -0 "$PID" 2>/dev/null; then
-      echo "FAIL: AWS Emulator process still exists"
+      echo "FAIL: AWS Emulator process still exists" >&2
       RESULT=1
     fi
   fi
@@ -32,7 +32,7 @@ if docker container inspect ci-floci >/dev/null 2>&1; then
 fi
 
 if docker container inspect ci-floci >/dev/null 2>&1; then
-  echo "FAIL: Floci container still exists"
+  echo "FAIL: Floci container still exists" >&2
   RESULT=1
 fi
 
@@ -43,8 +43,8 @@ rm -f "$RUNNER_TEMP/emulator.pid"
 rm -f "$RUNNER_TEMP/emulator.log"
 rm -f "$RUNNER_TEMP/injected-rule.json"
 
-if test "$RESULT" -ne 0; then
-  echo "FAIL: Environment cleanup incomplete"
+if [[ "$RESULT" -ne 0 ]]; then
+  echo "FAIL: Environment cleanup incomplete" >&2
   exit 1
 fi
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 
 SOURCE="$HOME/.aws/emulator/9297"
 DEST="$GITHUB_WORKSPACE/.private/aws-emulator-auth"
@@ -12,7 +12,7 @@ mkdir -p "$DEST"
 chmod 700 "$DEST"
 
 for file in ca.pem config emulator_credentials; do
-  test -s "$SOURCE/$file"
+  [[ -s "$SOURCE/$file" ]]
   install -m 600 "$SOURCE/$file" "$DEST/$file"
 done
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 
 cd "$GITHUB_WORKSPACE"
 
@@ -33,15 +33,15 @@ case "$RESULT" in
     echo "PASS: Infrastructure has converged"
     ;;
   1)
-    echo "FAIL: Terraform execution error"
+    echo "FAIL: Terraform execution error" >&2
     exit 1
     ;;
   2)
-    echo "FAIL: Unexpected infrastructure changes"
+    echo "FAIL: Unexpected infrastructure changes" >&2
     exit 1
     ;;
   *)
-    echo "FAIL: Unexpected exit code $RESULT"
+    echo "FAIL: Unexpected exit code $RESULT" >&2
     exit 1
     ;;
 esac

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 : "${RUNNER_TEMP:?GitHub runner required}"
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 
 IMAGE="floci/floci@sha256:b3b3a70a294b8ba8095385b8571ea1e4d44d494950d98de5e812cd9de02f506b"
 
@@ -37,8 +37,8 @@ export AWS_CA_BUNDLE="$AUTH/ca.pem"
 ready=false
 
 for attempt in $(seq 1 30); do
-  if test -s "$AUTH/ca.pem" &&
-     test -s "$AUTH/emulator_credentials" &&
+  if [[ -s "$AUTH/ca.pem" ]] &&
+     [[ -s "$AUTH/emulator_credentials" ]] &&
      curl --fail --silent --max-time 2 \
        --cacert "$AUTH/ca.pem" \
        https://127.0.0.1:9297/__admin/health; then
@@ -49,13 +49,13 @@ for attempt in $(seq 1 30); do
   sleep 2
 done
 
-test "$ready" = "true"
+[[ "$ready" = "true" ]]
 
 ACCOUNT="$(aws sts get-caller-identity \
   --endpoint-url https://127.0.0.1:9297 \
   --query Account --output text)"
 
-test "$ACCOUNT" = "000000000000"
+[[ "$ACCOUNT" = "000000000000" ]]
 
 echo "Authenticated emulator account verified"
 
@@ -80,7 +80,7 @@ echo "Authenticated emulator account verified"
     sleep 2
   done
 
-  test "$ready" = "true"
+  [[ "$ready" = "true" ]]
 )
 
 echo "Both emulators qualified"

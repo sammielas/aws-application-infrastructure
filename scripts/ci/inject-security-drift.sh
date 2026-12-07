@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "${GITHUB_ACTIONS:-}" = "true"
+[[ "${GITHUB_ACTIONS:-}" = "true" ]]
 : "${RUNNER_TEMP:?GitHub runner required}"
 
 cd "$GITHUB_WORKSPACE"
@@ -23,7 +23,7 @@ ACCOUNT="$(aws sts get-caller-identity \
   --endpoint-url "$ENDPOINT" \
   --query Account --output text)"
 
-test "$ACCOUNT" = "000000000000"
+[[ "$ACCOUNT" = "000000000000" ]]
 
 echo "Emulator account verified"
 

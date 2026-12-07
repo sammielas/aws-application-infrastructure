@@ -8,8 +8,9 @@ def assert_exact_policy(actual, expected):
     missing = expected_counts - actual_counts
     unexpected = actual_counts - expected_counts
 
-    assert not missing and not unexpected, (
-        f"Security policy violation: "
-        f"missing={dict(missing)}; "
-        f"unexpected={dict(unexpected)}"
-    )
+    if missing or unexpected:
+        raise AssertionError(
+            f"Security policy violation: "
+            f"missing={dict(missing)}; "
+            f"unexpected={dict(unexpected)}"
+        )

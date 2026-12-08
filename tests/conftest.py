@@ -87,3 +87,100 @@ def security_groups(ec2, vpc):
         assert group["OwnerId"] == EXPECTED_ACCOUNT
 
     return actual
+
+
+@pytest.fixture(scope="session")
+def autoscaling(emulator_session):
+    return create_client(
+        emulator_session, "autoscaling", AUTH_DIR
+    )
+
+
+@pytest.fixture(scope="module")
+def app_asg(autoscaling):
+    response = autoscaling.describe_auto_scaling_groups(
+        AutoScalingGroupNames=["application-dev-app"]
+    )
+
+    groups = response["AutoScalingGroups"]
+
+    assert len(groups) == 1
+    assert groups[0]["AutoScalingGroupName"] == "application-dev-app"
+
+    return groups[0]
+
+
+@pytest.fixture(scope="module")
+def app_launch_template(ec2):
+    response = ec2.describe_launch_templates(
+        LaunchTemplateNames=["application-dev-app"]
+    )
+
+    templates = response["LaunchTemplates"]
+
+    assert len(templates) == 1
+
+    return templates[0]
+
+
+@pytest.fixture(scope="module")
+def app_launch_template_version(ec2, app_launch_template):
+    response = ec2.describe_launch_template_versions(
+        LaunchTemplateId=app_launch_template["LaunchTemplateId"],
+        Versions=[
+            str(app_launch_template["LatestVersionNumber"])
+        ],
+    )
+
+    versions = response["LaunchTemplateVersions"]
+
+    assert len(versions) == 1
+
+    return versions[0]
+
+
+@pytest.fixture(scope="module")
+def private_subnets(ec2, vpc):
+    subnets = [
+        subnet
+        for page in ec2.get_paginator("describe_subnets").paginate()
+        for subnet in page["Subnets"]
+        if subnet["VpcId"] == vpc["VpcId"]
+        and {"Key": "Tier", "Value": "private"}
+        in subnet.get("Tags", [])
+    ]
+
+    assert len(subnets) == 2
+
+    return {
+        subnet["SubnetId"]: subnet
+        for subnet in subnets
+    }
+
+
+@pytest.fixture(scope="module")
+def app_instances(ec2, app_asg):
+    instance_ids = [
+        instance["InstanceId"]
+        for instance in app_asg["Instances"]
+    ]
+
+    assert len(instance_ids) == 2
+    assert len(set(instance_ids)) == 2
+
+    response = ec2.describe_instances(
+        InstanceIds=instance_ids
+    )
+
+    instances = [
+        instance
+        for reservation in response["Reservations"]
+        for instance in reservation["Instances"]
+    ]
+
+    assert len(instances) == 2
+    assert {
+        instance["InstanceId"] for instance in instances
+    } == set(instance_ids)
+
+    return instances

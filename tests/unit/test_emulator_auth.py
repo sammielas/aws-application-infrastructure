@@ -55,3 +55,23 @@ def test_unsupported_service(tmp_path):
         create_client(session, "s3", tmp_path)
 
     session.client.assert_not_called()
+
+
+def test_autoscaling_client_configuration(tmp_path):
+    session = Mock()
+
+    create_client(session, "autoscaling", tmp_path)
+
+    session.client.assert_called_once()
+
+    args, kwargs = session.client.call_args
+
+    assert args == ("autoscaling",)
+    assert kwargs["endpoint_url"] == "https://127.0.0.1:9297"
+    assert kwargs["verify"] == str(tmp_path / "ca.pem")
+    assert kwargs["config"].proxies == {}
+    assert kwargs["config"].connect_timeout == 5
+    assert kwargs["config"].read_timeout == 10
+    assert kwargs["config"].retries == {
+        "total_max_attempts": 1
+    }

@@ -20,7 +20,8 @@ provider "aws" {
   skip_region_validation      = true
 
   endpoints {
-    ec2 = "https://127.0.0.1:9297"
-    sts = "https://127.0.0.1:9297"
+    ec2         = "https://127.0.0.1:9297"
+    sts         = "https://127.0.0.1:9297"
+    autoscaling = "https://127.0.0.1:9297"
   }
 }

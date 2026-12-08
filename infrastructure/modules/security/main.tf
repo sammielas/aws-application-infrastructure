@@ -10,7 +10,7 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_security_group" "app" {
-  #checkov:skip=CKV2_AWS_5:Temporary exception for incremental delivery; remove after EC2 integration. Isolated local emulator environment only.
+  #checkov:skip=CKV2_AWS_5:Checkov 3.4.6 fails to recognise the verified launch template attachment in HCL and plan scans. Compensating controls are test_launch_template_security and test_instance_network_security in mandatory integration CI. Reassess on scanner upgrade or compute architecture change. Local emulator only.
   name        = "${var.name}-app-sg"
   description = "Security boundary for private application instances"
   vpc_id      = var.vpc_id

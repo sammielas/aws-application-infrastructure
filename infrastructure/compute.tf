@@ -9,6 +9,10 @@ module "compute" {
   root_device_name   = "/dev/xvda"
   root_volume_size   = 10
 
+  target_group_arns = [
+    module.load_balancing.target_group_arn
+  ]
+
   capacity = {
     min     = 2
     desired = 2
@@ -22,6 +26,7 @@ module "compute" {
   }
 
   depends_on = [
-    module.security
+    module.security,
+    module.load_balancing
   ]
 }

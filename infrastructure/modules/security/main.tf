@@ -1,5 +1,5 @@
 resource "aws_security_group" "alb" {
-  #checkov:skip=CKV2_AWS_5:Temporary exception for incremental delivery; remove after ALB attachment. Isolated local emulator environment only.
+  #checkov:skip=CKV2_AWS_5:Checkov 3.4.6 fails to recognise the ALB attachment in HCL and plan scans despite matching planned and API security group IDs. Conditional on deployed attachment verification and mandatory integration tests. Reassess on scanner upgrade or architecture change. Local emulator only.
   name        = "${var.name}-alb-sg"
   description = "Security boundary for the application load balancer"
   vpc_id      = var.vpc_id

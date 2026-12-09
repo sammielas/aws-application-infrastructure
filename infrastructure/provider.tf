@@ -23,5 +23,7 @@ provider "aws" {
     ec2         = "https://127.0.0.1:9297"
     sts         = "https://127.0.0.1:9297"
     autoscaling = "https://127.0.0.1:9297"
+    elbv2       = "https://127.0.0.1:9297"
+    acm         = "https://127.0.0.1:9297"
   }
 }

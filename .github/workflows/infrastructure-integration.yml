@@ -54,6 +54,9 @@ jobs:
       - name: Bootstrap remote state
         run: bash scripts/ci/bootstrap-state.sh
 
+      - name: Provision emulator certificate
+        run: bash scripts/ci/provision-certificate.sh
+
       - name: Provision infrastructure
         run: bash scripts/ci/provision-infrastructure.sh
 

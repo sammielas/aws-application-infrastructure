@@ -40,7 +40,7 @@ def create_session(auth_dir):
 
 
 def create_client(session, service, auth_dir):
-    if service not in {"sts", "ec2", "autoscaling"}:
+    if service not in {"sts", "ec2", "autoscaling", "elbv2", "acm"}:
         raise ValueError("Unsupported emulator service")
 
     return session.client(

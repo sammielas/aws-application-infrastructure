@@ -244,25 +244,6 @@ def public_subnets(ec2, vpc):
 
 
 @pytest.fixture(scope="module")
-def public_subnets(ec2, vpc):
-    subnets = [
-        subnet
-        for page in ec2.get_paginator("describe_subnets").paginate()
-        for subnet in page["Subnets"]
-        if subnet["VpcId"] == vpc["VpcId"]
-        and {"Key": "Tier", "Value": "public"}
-        in subnet.get("Tags", [])
-    ]
-
-    assert len(subnets) == 2
-
-    return {
-        subnet["SubnetId"]: subnet
-        for subnet in subnets
-    }
-
-
-@pytest.fixture(scope="module")
 def app_listener(elbv2, app_alb):
     listeners = [
         listener

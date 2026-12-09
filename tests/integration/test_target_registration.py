@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 
@@ -36,9 +38,47 @@ def test_registered_targets(app_asg, registered_targets):
     assert actual == expected
 
 
-def test_registered_target_health(registered_targets):
-    assert len(registered_targets) == 2
+def test_registered_target_health(
+    elbv2, app_target_group, app_asg
+):
+    expected_ids = {
+        instance["InstanceId"]
+        for instance in app_asg["Instances"]
+    }
 
-    for entry in registered_targets:
-        assert entry["HealthCheckPort"] == "8080"
-        assert entry["TargetHealth"]["State"] == "healthy"
+    assert len(expected_ids) == 2
+
+    deadline = time.monotonic() + 120
+
+    while True:
+        response = elbv2.describe_target_health(
+            TargetGroupArn=app_target_group["TargetGroupArn"]
+        )
+
+        targets = response["TargetHealthDescriptions"]
+
+        assert len(targets) == 2
+        assert {
+            entry["Target"]["Id"]
+            for entry in targets
+        } == expected_ids
+
+        for entry in targets:
+            assert entry["Target"]["Port"] == 8080
+            assert entry["HealthCheckPort"] == "8080"
+
+        if all(
+            entry["TargetHealth"]["State"] == "healthy"
+            for entry in targets
+        ):
+            return
+
+        remaining = deadline - time.monotonic()
+
+        if remaining <= 0:
+            pytest.fail(
+                f"Targets did not become healthy within "
+                f"120 seconds: {targets}"
+            )
+
+        time.sleep(min(5, remaining))

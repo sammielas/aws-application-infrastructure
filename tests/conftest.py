@@ -184,3 +184,103 @@ def app_instances(ec2, app_asg):
     } == set(instance_ids)
 
     return instances
+
+
+@pytest.fixture(scope="session")
+def elbv2(emulator_session):
+    return create_client(emulator_session, "elbv2", AUTH_DIR)
+
+
+@pytest.fixture(scope="session")
+def acm(emulator_session):
+    return create_client(emulator_session, "acm", AUTH_DIR)
+
+
+@pytest.fixture(scope="module")
+def app_alb(elbv2):
+    response = elbv2.describe_load_balancers(
+        Names=["application-dev-alb"]
+    )
+
+    matches = response["LoadBalancers"]
+
+    assert len(matches) == 1
+    assert matches[0]["LoadBalancerName"] == "application-dev-alb"
+
+    return matches[0]
+
+
+@pytest.fixture(scope="module")
+def app_target_group(elbv2):
+    response = elbv2.describe_target_groups(
+        Names=["application-dev-tg"]
+    )
+
+    matches = response["TargetGroups"]
+
+    assert len(matches) == 1
+    assert matches[0]["TargetGroupName"] == "application-dev-tg"
+
+    return matches[0]
+
+
+@pytest.fixture(scope="module")
+def public_subnets(ec2, vpc):
+    subnets = [
+        subnet
+        for page in ec2.get_paginator("describe_subnets").paginate()
+        for subnet in page["Subnets"]
+        if subnet["VpcId"] == vpc["VpcId"]
+        and {"Key": "Tier", "Value": "public"}
+        in subnet.get("Tags", [])
+    ]
+
+    assert len(subnets) == 2
+
+    return {
+        subnet["SubnetId"]: subnet
+        for subnet in subnets
+    }
+
+
+@pytest.fixture(scope="module")
+def public_subnets(ec2, vpc):
+    subnets = [
+        subnet
+        for page in ec2.get_paginator("describe_subnets").paginate()
+        for subnet in page["Subnets"]
+        if subnet["VpcId"] == vpc["VpcId"]
+        and {"Key": "Tier", "Value": "public"}
+        in subnet.get("Tags", [])
+    ]
+
+    assert len(subnets) == 2
+
+    return {
+        subnet["SubnetId"]: subnet
+        for subnet in subnets
+    }
+
+
+@pytest.fixture(scope="module")
+def app_listener(elbv2, app_alb):
+    listeners = [
+        listener
+        for page in elbv2.get_paginator("describe_listeners").paginate(
+            LoadBalancerArn=app_alb["LoadBalancerArn"]
+        )
+        for listener in page["Listeners"]
+    ]
+
+    assert len(listeners) == 1
+
+    return listeners[0]
+
+
+@pytest.fixture(scope="module")
+def registered_targets(elbv2, app_target_group):
+    response = elbv2.describe_target_health(
+        TargetGroupArn=app_target_group["TargetGroupArn"]
+    )
+
+    return response["TargetHealthDescriptions"]

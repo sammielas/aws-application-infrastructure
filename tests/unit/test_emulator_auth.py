@@ -75,3 +75,24 @@ def test_autoscaling_client_configuration(tmp_path):
     assert kwargs["config"].retries == {
         "total_max_attempts": 1
     }
+
+
+@pytest.mark.parametrize("service", ["elbv2", "acm"])
+def test_load_balancing_client_configuration(tmp_path, service):
+    session = Mock()
+
+    create_client(session, service, tmp_path)
+
+    session.client.assert_called_once()
+
+    args, kwargs = session.client.call_args
+
+    assert args == (service,)
+    assert kwargs["endpoint_url"] == "https://127.0.0.1:9297"
+    assert kwargs["verify"] == str(tmp_path / "ca.pem")
+    assert kwargs["config"].proxies == {}
+    assert kwargs["config"].connect_timeout == 5
+    assert kwargs["config"].read_timeout == 10
+    assert kwargs["config"].retries == {
+        "total_max_attempts": 1
+    }

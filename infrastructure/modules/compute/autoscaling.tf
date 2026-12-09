@@ -5,6 +5,7 @@ resource "aws_autoscaling_group" "app" {
   max_size            = var.capacity.max
   vpc_zone_identifier = var.private_subnet_ids
   health_check_type   = "EC2"
+  target_group_arns   = var.target_group_arns
 
   launch_template {
     id      = aws_launch_template.app.id

@@ -59,3 +59,31 @@ repos:
         language: system
         files: ^infrastructure/.*\.tf$
         pass_filenames: false
+
+      - id: terraform-validate-aws-bootstrap
+        name: Terraform AWS bootstrap validation
+        entry: terraform -chdir=bootstrap/aws-dev validate
+        language: system
+        files: ^bootstrap/aws-dev/.*\.tf$
+        pass_filenames: false
+
+      - id: tflint-aws-bootstrap
+        name: TFLint AWS bootstrap
+        entry: tflint --chdir=bootstrap/aws-dev
+        language: system
+        files: ^bootstrap/aws-dev/.*\.tf$
+        pass_filenames: false
+
+      - id: terraform-validate-aws-dev
+        name: Terraform AWS development validation
+        entry: terraform -chdir=environments/aws-dev validate
+        language: system
+        files: ^environments/aws-dev/.*\.tf$
+        pass_filenames: false
+
+      - id: tflint-aws-dev
+        name: TFLint AWS development
+        entry: tflint --chdir=environments/aws-dev
+        language: system
+        files: ^environments/aws-dev/.*\.tf$
+        pass_filenames: false

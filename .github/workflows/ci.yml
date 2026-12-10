@@ -68,6 +68,12 @@ jobs:
       - name: Initialize Terraform infrastructure
         run: terraform -chdir=infrastructure init -backend=false -lockfile=readonly
 
+      - name: Initialize real AWS bootstrap
+        run: terraform -chdir=bootstrap/aws-dev init -backend=false -lockfile=readonly
+
+      - name: Initialize real AWS development
+        run: terraform -chdir=environments/aws-dev init -backend=false -lockfile=readonly
+
       - name: Run quality gates
         run: pre-commit run --all-files --show-diff-on-failure
 
